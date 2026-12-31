@@ -17,23 +17,18 @@ void setup() {
     Serial.println("role: TX");
 }
 
-void loop() {
-    int raw = joystick.readY();
+int axisToSpeed(int raw) {
     int offset = raw - 2048;
+    if (abs(offset) < 400) return 0;
+    return constrain(map(offset, -2048, 2048, -255, 255), -255, 255);
+}
 
-    if (abs(offset) < 400) {
-        offset = 0;
-    }
-
+void loop() {
     Packet packet;
-    packet.speed = constrain(map(offset, -2048, 2048, -255, 255), -255, 255);
-
+    packet.z = axisToSpeed(joystick.readY());
+    packet.x = axisToSpeed(joystick.readX());
     radio.send(packet);
 
-    Serial.print("raw=");
-    Serial.print(raw);
-    Serial.print("  speed=");
-    Serial.println(packet.speed);
-
+    Serial.printf("z=%d x=%d\n", packet.z, packet.x);
     delay(50);
 }

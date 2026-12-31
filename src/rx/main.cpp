@@ -12,6 +12,7 @@ Motor motor_d2_b(PIN_PWMB_D2, PIN_BIN1_D2, PIN_BIN2_D2);
 
 unsigned long lastPacketMs = 0;
 const unsigned long TIMEOUT_MS = 500;
+const float TURN_SCALE = 0.6;
 
 void setup() {
     Serial.begin(115200);
@@ -26,18 +27,34 @@ void setup() {
     Serial.println("role: RX");
 }
 
+void drive(int z, int x) {
+    int turn = x * TURN_SCALE;
+    int left = z + turn;
+    int right = z - turn;
+
+    int biggest = max(abs(left), abs(right));
+    if (biggest > 255) {
+        left = left * 255 / biggest;
+        right = right * 255 / biggest;
+    }
+
+    motor_d1_a.setSpeed(left);
+    motor_d1_b.setSpeed(left);
+    motor_d2_a.setSpeed(right);
+    motor_d2_b.setSpeed(right);
+
+}
+
 void loop() {
     Packet packet;
 
     if (radio.receive(packet)) {
         lastPacketMs = millis();
-        motor_d1_a.setSpeed(packet.speed);
-        motor_d1_b.setSpeed(packet.speed);
-        motor_d2_a.setSpeed(packet.speed);
-        motor_d2_b.setSpeed(packet.speed);
+        drive(packet.z, packet.x);
 
-        Serial.print("speed=");
-        Serial.println(packet.speed);
+
+        Serial.printf("x=%d ", packet.x);
+        Serial.printf("speed=%d\n", packet.z);
     }
 
     if (millis() - lastPacketMs > TIMEOUT_MS) {
