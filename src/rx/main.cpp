@@ -39,10 +39,10 @@ void drive(int z, int x) {
     }
 
     // d1 controls front motors; d2 controls rear motors
-    motor_d1_a.setSpeed(left);
-    motor_d2_a.setSpeed(left);
-    motor_d1_b.setSpeed(right);
-    motor_d2_b.setSpeed(right);
+    motor_d1_a.setSpeed(right);
+    motor_d2_a.setSpeed(right);
+    motor_d1_b.setSpeed(left);
+    motor_d2_b.setSpeed(left);
 
 }
 

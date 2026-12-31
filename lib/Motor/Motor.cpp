@@ -1,6 +1,6 @@
 #include "Motor.h"
 
-const int MIN_PWM = 70;
+const int MIN_PWM = 30;
 
 // setting PWM properties
 const int freq = 5000;
@@ -31,7 +31,7 @@ void Motor::setSpeed(int speed) {
         return;
     }
 
-    int duty = map(abs(speed), 1, 255, MIN_PWM, 255);
+    int duty = map(abs(speed), 1, 255, MIN_PWM, 70);
 
     if (speed > 0) {
         digitalWrite(_in1Pin, HIGH);
