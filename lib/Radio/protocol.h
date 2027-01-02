@@ -14,5 +14,6 @@ const uint8_t RADIO_CHANNEL = 76;
  * @brief Represents a data packet for radio communication.
  */
 struct Packet {
-    int16_t speed;   // -255..255, negative = reverse
+    int16_t z;  // forward/back: -255..255, negative = reverse
+    int16_t x;  // left/right
 };

@@ -1,6 +1,10 @@
 #include "Motor.h"
 
-const int MIN_PWM = 70;
+const int MIN_PWM = 30;
+
+// setting PWM properties
+const int freq = 5000;
+const int resolution = 8;
 
 Motor::Motor(uint8_t pwmPin, uint8_t in1Pin, uint8_t in2Pin) {
     _pwmPin = pwmPin;
@@ -9,7 +13,10 @@ Motor::Motor(uint8_t pwmPin, uint8_t in1Pin, uint8_t in2Pin) {
 }
 
 void Motor::init() {
-    pinMode(_pwmPin, OUTPUT);
+    if (!ledcAttach(_pwmPin, freq, resolution)) {
+        Serial.println("PWM attach failed");
+        while (true) delay(1000);
+    }
     pinMode(_in1Pin, OUTPUT);
     pinMode(_in2Pin, OUTPUT);
 }
@@ -20,11 +27,11 @@ void Motor::setSpeed(int speed) {
     if (speed == 0) {
         digitalWrite(_in1Pin, LOW);
         digitalWrite(_in2Pin, LOW);
-        analogWrite(_pwmPin, 0);
+        ledcWrite(_pwmPin, 0);
         return;
     }
 
-    int duty = map(abs(speed), 1, 255, MIN_PWM, 255);
+    int duty = map(abs(speed), 1, 255, MIN_PWM, 70);
 
     if (speed > 0) {
         digitalWrite(_in1Pin, HIGH);
@@ -34,5 +41,5 @@ void Motor::setSpeed(int speed) {
         digitalWrite(_in2Pin, HIGH);
     }
 
-    analogWrite(_pwmPin, duty);
+    ledcWrite(_pwmPin, duty);
 }
